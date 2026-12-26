@@ -1,0 +1,17 @@
+{
+  "name": "MiMo 声音工坊 · AI 语音创作台",
+  "short_name": "MiMo声音工坊",
+  "description": "基于小米 MiMo-V2.5-TTS 的手机端声音克隆、文本创声与空间音效创作工具",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0c0e12",
+  "theme_color": "#ff6900",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
