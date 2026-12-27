@@ -597,6 +597,52 @@ input[type="range"] {
   flex-wrap: wrap;
 }
 
+/* Reference Voice Fine-Tuning Box (Voice Clone) */
+.clone-tune-box {
+  margin-top: 14px;
+  padding: 13px 14px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.clone-tune-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.clone-tune-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clone-tune-title-group h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.clone-tune-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clone-tune-sub {
+  margin: -4px 0 2px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
 .rec-dot {
   width: 8px;
   height: 8px;
@@ -1900,6 +1946,97 @@ body.weiliang-mobile-mode {
               </div>
             </div>
           </div>
+
+          <!-- Reference Voice Fine-Tuning (Age / Pitch / Brightness / Gender / Texture) -->
+          <div class="clone-tune-box">
+            <div class="clone-tune-head">
+              <div class="clone-tune-title-group">
+                <h3>参考音色细调</h3>
+                <span id="cloneTuneBadge" class="badge badge-neutral">原声复刻</span>
+              </div>
+              <div class="clone-tune-head-actions">
+                <button id="previewTunedRefBtn" class="mini-btn mini-btn-accent" type="button" disabled title="先上传参考音频后，可试听调整音高与明亮度后的参考样本">试听调音后样声</button>
+                <button id="resetCloneTuneBtn" class="mini-btn" type="button">重置细调</button>
+              </div>
+            </div>
+            <p class="clone-tune-sub">结合「参考样本物理变调 / 音色均衡」与「AI 年龄质感重塑」，在保留原声辨识度的基础上自由调整年龄段、音高与质感。</p>
+
+            <!-- Age Group Presets -->
+            <div class="field">
+              <label>模仿目标年龄段（选择后自动联动推荐音高，也可继续手动微调）</label>
+              <div id="cloneAgeChips" class="chip-list">
+                <button type="button" class="chip active" data-clone-age="original">原声年龄</button>
+                <button type="button" class="chip" data-clone-age="child">童声 / 幼童</button>
+                <button type="button" class="chip" data-clone-age="teen">少年 / 少女</button>
+                <button type="button" class="chip" data-clone-age="youth">青年声线</button>
+                <button type="button" class="chip" data-clone-age="middle">成熟中年</button>
+                <button type="button" class="chip" data-clone-age="elder">沧桑老年</button>
+              </div>
+            </div>
+
+            <!-- Pitch Shift & Timbre Brightness Sliders -->
+            <div class="director-grid">
+              <div class="field">
+                <div class="slider-label-row">
+                  <label for="clonePitchSlider">音高微调（不变速物理移调）</label>
+                  <span id="clonePitchVal" class="mono badge badge-neutral">0.0 半音</span>
+                </div>
+                <input id="clonePitchSlider" type="range" min="-6" max="6" step="0.5" value="0" />
+                <div class="scale-ticks">
+                  <span>-6 低沉</span>
+                  <span>-3 偏低</span>
+                  <span>0 原音高</span>
+                  <span>+3 偏高</span>
+                  <span>+6 清亮</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="slider-label-row">
+                  <label for="cloneBrightSlider">音色明亮度（厚重 ↔ 清脆）</label>
+                  <span id="cloneBrightVal" class="mono badge badge-neutral">0 · 均衡</span>
+                </div>
+                <input id="cloneBrightSlider" type="range" min="-5" max="5" step="1" value="0" />
+                <div class="scale-ticks">
+                  <span>-5 厚重</span>
+                  <span>-2 温厚</span>
+                  <span>0 均衡</span>
+                  <span>+2 清透</span>
+                  <span>+5 清脆</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gender Tendency & Texture Traits -->
+            <div class="director-grid">
+              <div class="field">
+                <label for="cloneGenderSelect">声线性别倾向</label>
+                <select id="cloneGenderSelect">
+                  <option value="">保持原声性别</option>
+                  <option value="neutral">偏中性清爽声线</option>
+                  <option value="feminine">偏柔和偏女声化</option>
+                  <option value="masculine">偏浑厚偏男声化</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="cloneCustomNoteInput">补充音色改造描述（可选）</label>
+                <input id="cloneCustomNoteInput" type="text" placeholder="例如：带一点播音磁性和轻微气声" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>声线质感修饰（可多选叠加）</label>
+              <div id="cloneTextureChips" class="chip-list">
+                <button type="button" class="chip" data-clone-tex="声线更加低沉富有磁性">磁性低沉</button>
+                <button type="button" class="chip" data-clone-tex="嗓音更清澈甜美明亮">清澈甜美</button>
+                <button type="button" class="chip" data-clone-tex="略带迷人微沙哑烟嗓质感">微沙哑烟嗓</button>
+                <button type="button" class="chip" data-clone-tex="带有轻盈温柔的气声与呼吸感">轻盈气声</button>
+                <button type="button" class="chip" data-clone-tex="字正腔圆、共鸣饱满的播音质感">饱满播音感</button>
+                <button type="button" class="chip" data-clone-tex="充满朝气、清脆元气感">清脆元气</button>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- MODE 2: Voice Design -->
@@ -2887,6 +3024,22 @@ body.weiliang-mobile-mode {
 
   const SEG_DOT_COLORS = ["#ff6900", "#38bdf8", "#a855f7", "#22c55e", "#f43f5e"];
 
+  // 声音克隆 · 参考音色细调预设（年龄段自动联动物理移调与明亮度，并可手动微调）
+  const CLONE_AGE_PRESETS = {
+    original: { label: "原声年龄", pitch: 0, bright: 0, prompt: "" },
+    child:    { label: "童声 / 幼童", pitch: 3.5, bright: 2, prompt: "保留参考声音辨识度，同时调整为清脆稚嫩、天真烂漫的孩童声线" },
+    teen:     { label: "少年 / 少女", pitch: 1.5, bright: 1, prompt: "保留参考声音辨识度，同时调整为更年轻清亮、充满朝气的青少年声线" },
+    youth:    { label: "青年声线", pitch: 0, bright: 1, prompt: "声音干净清透、充满年轻活力的青年质感" },
+    middle:   { label: "成熟中年", pitch: -1.5, bright: -1, prompt: "保留参考声音特征，同时调整为共鸣更厚实、沉稳老练的中年成熟声线" },
+    elder:    { label: "沧桑老年", pitch: -2.5, bright: -3, prompt: "保留参考声音辨识度，同时呈现历经沧桑、略带微沙哑与岁月感的年长老人声线" }
+  };
+
+  const CLONE_GENDER_PROMPTS = {
+    neutral: "声线偏向中性清爽干练",
+    feminine: "声线更柔和细腻，偏向温润女声化质感",
+    masculine: "声线更低沉厚实，偏向浑厚男声胸腔共鸣"
+  };
+
   const MODE_LABELS = {
     clone: "声音克隆",
     design: "文本创声",
@@ -2974,6 +3127,14 @@ body.weiliang-mobile-mode {
     trimStart: 0,
     trimEnd: 0,
     refPreviewSource: null,
+    tunedPreviewAudio: new Audio(),
+    tunedPreviewUrl: "",
+    // Reference voice fine-tuning (Voice Clone)
+    cloneAge: "original",
+    clonePitch: 0,
+    cloneBright: 0,
+    cloneGender: "",
+    cloneTextures: new Set(),
     isRecording: false,
     mediaRecorder: null,
     recordChunks: [],
@@ -3071,6 +3232,17 @@ body.weiliang-mobile-mode {
     trimEndVal: $("trimEndVal"),
     trimDurationVal: $("trimDurationVal"),
     trimSizeEstimate: $("trimSizeEstimate"),
+    cloneTuneBadge: $("cloneTuneBadge"),
+    previewTunedRefBtn: $("previewTunedRefBtn"),
+    resetCloneTuneBtn: $("resetCloneTuneBtn"),
+    cloneAgeChips: $("cloneAgeChips"),
+    clonePitchSlider: $("clonePitchSlider"),
+    clonePitchVal: $("clonePitchVal"),
+    cloneBrightSlider: $("cloneBrightSlider"),
+    cloneBrightVal: $("cloneBrightVal"),
+    cloneGenderSelect: $("cloneGenderSelect"),
+    cloneCustomNoteInput: $("cloneCustomNoteInput"),
+    cloneTextureChips: $("cloneTextureChips"),
 
     designTemplates: $("designTemplates"),
     voiceDesignInput: $("voiceDesignInput"),
@@ -3306,11 +3478,41 @@ body.weiliang-mobile-mode {
     return rawCompiled.replace(/\]\[/g, "] [");
   }
 
+  function buildCloneTuneInstruction() {
+    const parts = [];
+    const agePreset = CLONE_AGE_PRESETS[state.cloneAge];
+    if (agePreset && agePreset.prompt) parts.push(agePreset.prompt);
+
+    if (state.cloneGender && CLONE_GENDER_PROMPTS[state.cloneGender]) {
+      parts.push(CLONE_GENDER_PROMPTS[state.cloneGender]);
+    }
+
+    if (state.clonePitch >= 2.5) parts.push("整体音高明显偏高清亮");
+    else if (state.clonePitch >= 1.0) parts.push("音调略微偏高明亮");
+    else if (state.clonePitch <= -2.5) parts.push("整体音高明显低沉浑厚");
+    else if (state.clonePitch <= -1.0) parts.push("音调略微压低沉稳");
+
+    if (state.cloneBright >= 3) parts.push("音色清脆通透");
+    else if (state.cloneBright <= -3) parts.push("音色温厚低沉");
+
+    if (state.cloneTextures.size > 0) {
+      parts.push(Array.from(state.cloneTextures).join("，"));
+    }
+
+    const customCloneNote = els.cloneCustomNoteInput ? els.cloneCustomNoteInput.value.trim() : "";
+    if (customCloneNote) parts.push(customCloneNote);
+
+    return parts.join("；");
+  }
+
   function buildCompiledInstruction() {
     const parts = [];
     if (state.mode === "design") {
       const desc = els.voiceDesignInput.value.trim();
       if (desc) parts.push(`音色特征：${desc}`);
+    } else if (state.mode === "clone") {
+      const cloneTune = buildCloneTuneInstruction();
+      if (cloneTune) parts.push(`参考音色微调：${cloneTune}`);
     }
     const speedMeta = speedValueToInstruction(els.aiSpeedSlider.value);
     if (speedMeta.text) parts.push(speedMeta.text);
@@ -3888,6 +4090,61 @@ body.weiliang-mobile-mode {
     return bytes;
   }
 
+  // Physical pitch-shift (WSOLA constant-tempo) + timbre brightness EQ on reference voice sample
+  async function applyReferenceVoiceDSP(monoSamples, sampleRate) {
+    const semitones = state.clonePitch || 0;
+    const bright = state.cloneBright || 0;
+    if (Math.abs(semitones) < 0.05 && Math.abs(bright) < 0.1) {
+      return monoSamples;
+    }
+
+    let working = monoSamples;
+    let playbackRate = 1.0;
+
+    if (Math.abs(semitones) >= 0.05) {
+      // Shift pitch by semitones while preserving original duration & speech tempo
+      const pitchFactor = Math.pow(2, semitones / 12);
+      working = timeStretchWSOLA(monoSamples, sampleRate, 1 / pitchFactor);
+      playbackRate = pitchFactor;
+    }
+
+    const targetLen = Math.max(1024, Math.ceil(working.length / playbackRate));
+    const offline = new OfflineAudioContext(1, targetLen, sampleRate);
+    const inBuf = offline.createBuffer(1, working.length, sampleRate);
+    inBuf.copyToChannel(working, 0);
+
+    const src = offline.createBufferSource();
+    src.buffer = inBuf;
+    src.playbackRate.value = playbackRate;
+
+    let head = src;
+    if (Math.abs(bright) >= 0.1) {
+      const lowShelf = offline.createBiquadFilter();
+      lowShelf.type = "lowshelf";
+      lowShelf.frequency.value = 240;
+      lowShelf.gain.value = -bright * 1.1;
+
+      const highShelf = offline.createBiquadFilter();
+      highShelf.type = "highshelf";
+      highShelf.frequency.value = 2600;
+      highShelf.gain.value = bright * 1.45;
+
+      head.connect(lowShelf);
+      lowShelf.connect(highShelf);
+      head = highShelf;
+    }
+
+    const limiter = offline.createDynamicsCompressor();
+    limiter.threshold.value = -3;
+    limiter.ratio.value = 5;
+    head.connect(limiter);
+    limiter.connect(offline.destination);
+
+    src.start(0);
+    const rendered = await offline.startRendering();
+    return rendered.getChannelData(0);
+  }
+
   async function resampleBufferSliceTo24kWavDataUrl(audioBuffer, startSec, durSec) {
     const targetSampleRate = 24000;
     const safeStart = Math.max(0, Math.min(audioBuffer.duration, startSec));
@@ -3900,8 +4157,9 @@ body.weiliang-mobile-mode {
     src.start(0, safeStart, safeDur);
 
     const rendered = await offline.startRendering();
-    const mono = rendered.getChannelData(0);
-    const wavBytes = encodeWav16Bit(mono, targetSampleRate);
+    const rawMono = rendered.getChannelData(0);
+    const processedMono = await applyReferenceVoiceDSP(rawMono, targetSampleRate);
+    const wavBytes = encodeWav16Bit(processedMono, targetSampleRate);
     const b64 = uint8ToBase64(wavBytes);
     return `data:audio/wav;base64,${b64}`;
   }
@@ -4444,6 +4702,7 @@ body.weiliang-mobile-mode {
 
       els.dropzone.classList.add("hidden");
       els.refLoadedBox.classList.remove("hidden");
+      if (els.previewTunedRefBtn) els.previewTunedRefBtn.disabled = false;
 
       updateTrimUI();
       showBanner(
@@ -4523,6 +4782,82 @@ body.weiliang-mobile-mode {
     }
   }
 
+  function updateCloneTuneUI() {
+    const p = state.clonePitch;
+    const b = state.cloneBright;
+    els.clonePitchVal.textContent = `${p > 0 ? "+" : ""}${p.toFixed(1)} 半音`;
+    els.clonePitchVal.className = Math.abs(p) >= 0.1 ? "mono badge badge-orange" : "mono badge badge-neutral";
+
+    const bDesc = b === 0 ? "均衡" : b > 0 ? "偏清亮" : "偏厚重";
+    els.cloneBrightVal.textContent = `${b > 0 ? "+" : ""}${b} · ${bDesc}`;
+    els.cloneBrightVal.className = b !== 0 ? "mono badge badge-orange" : "mono badge badge-neutral";
+
+    els.cloneAgeChips.querySelectorAll(".chip").forEach((c) => {
+      c.classList.toggle("active", c.dataset.cloneAge === state.cloneAge);
+    });
+
+    const activeTags = [];
+    if (state.cloneAge !== "original") activeTags.push(CLONE_AGE_PRESETS[state.cloneAge].label);
+    if (Math.abs(p) >= 0.1) activeTags.push(`${p > 0 ? "+" : ""}${p.toFixed(1)}半音`);
+    if (b !== 0) activeTags.push(b > 0 ? `清亮+${b}` : `厚重${b}`);
+    if (state.cloneGender) {
+      const gMap = { neutral: "偏中性", feminine: "偏女声", masculine: "偏男声" };
+      activeTags.push(gMap[state.cloneGender]);
+    }
+    if (state.cloneTextures.size > 0) activeTags.push(`${state.cloneTextures.size}项质感`);
+    if (els.cloneCustomNoteInput && els.cloneCustomNoteInput.value.trim()) activeTags.push("自定义");
+
+    if (activeTags.length) {
+      els.cloneTuneBadge.textContent = activeTags.slice(0, 3).join(" · ");
+      els.cloneTuneBadge.className = "badge badge-orange";
+    } else {
+      els.cloneTuneBadge.textContent = "原声复刻";
+      els.cloneTuneBadge.className = "badge badge-neutral";
+    }
+
+    updateInstructionPreview();
+  }
+
+  function stopTunedRefPreview() {
+    state.tunedPreviewAudio.pause();
+    state.tunedPreviewAudio.currentTime = 0;
+    if (els.previewTunedRefBtn) els.previewTunedRefBtn.textContent = "试听调音后样声";
+  }
+
+  async function toggleTunedRefPreview() {
+    if (!state.refBuffer && !state.refBlob) return;
+    if (!state.tunedPreviewAudio.paused) {
+      stopTunedRefPreview();
+      return;
+    }
+    stopRefPreview();
+    const btn = els.previewTunedRefBtn;
+    btn.disabled = true;
+    btn.textContent = "正在渲染样声...";
+    try {
+      const dataUrl = await renderTrimmedReferenceWavBase64();
+      if (!dataUrl) throw new Error("参考样本为空");
+      const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+      const blob = new Blob([base64ToUint8(b64)], { type: "audio/wav" });
+      if (state.tunedPreviewUrl) {
+        try { URL.revokeObjectURL(state.tunedPreviewUrl); } catch {}
+      }
+      state.tunedPreviewUrl = URL.createObjectURL(blob);
+      state.tunedPreviewAudio.src = state.tunedPreviewUrl;
+      await state.tunedPreviewAudio.play();
+      btn.textContent = "停止试听样声";
+    } catch (err) {
+      showBanner(`试听调音样本失败：${err.message}`, "error");
+      btn.textContent = "试听调音后样声";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  state.tunedPreviewAudio.addEventListener("ended", () => {
+    if (els.previewTunedRefBtn) els.previewTunedRefBtn.textContent = "试听调音后样声";
+  });
+
   function stopRefPreview() {
     if (state.refPreviewSource) {
       try {
@@ -4533,6 +4868,7 @@ body.weiliang-mobile-mode {
     state.refMediaAudio.pause();
     state.refClipStopAt = null;
     if (state.refRafId) cancelAnimationFrame(state.refRafId);
+    stopTunedRefPreview();
     els.playRefBtn.textContent = "试听截取片段";
     if (els.playFullRefBtn) els.playFullRefBtn.textContent = "▶ 试听原文件定位";
   }
@@ -5853,6 +6189,69 @@ body.weiliang-mobile-mode {
       els.refLargeNotice.classList.add("hidden");
       els.refLoadedBox.classList.add("hidden");
       els.dropzone.classList.remove("hidden");
+      if (els.previewTunedRefBtn) els.previewTunedRefBtn.disabled = true;
+    });
+
+    // Reference voice fine-tuning controls (Age / Pitch / Brightness / Gender / Textures)
+    els.cloneAgeChips.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const ageKey = chip.dataset.cloneAge;
+        const preset = CLONE_AGE_PRESETS[ageKey] || CLONE_AGE_PRESETS.original;
+        state.cloneAge = ageKey;
+        state.clonePitch = preset.pitch;
+        state.cloneBright = preset.bright;
+        els.clonePitchSlider.value = String(preset.pitch);
+        els.cloneBrightSlider.value = String(preset.bright);
+        updateCloneTuneUI();
+      });
+    });
+
+    els.clonePitchSlider.addEventListener("input", () => {
+      state.clonePitch = parseFloat(els.clonePitchSlider.value) || 0;
+      updateCloneTuneUI();
+    });
+
+    els.cloneBrightSlider.addEventListener("input", () => {
+      state.cloneBright = parseInt(els.cloneBrightSlider.value, 10) || 0;
+      updateCloneTuneUI();
+    });
+
+    els.cloneGenderSelect.addEventListener("change", () => {
+      state.cloneGender = els.cloneGenderSelect.value;
+      updateCloneTuneUI();
+    });
+
+    els.cloneCustomNoteInput.addEventListener("input", updateCloneTuneUI);
+
+    els.cloneTextureChips.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const val = chip.dataset.cloneTex;
+        if (state.cloneTextures.has(val)) {
+          state.cloneTextures.delete(val);
+          chip.classList.remove("active");
+        } else {
+          state.cloneTextures.add(val);
+          chip.classList.add("active");
+        }
+        updateCloneTuneUI();
+      });
+    });
+
+    els.previewTunedRefBtn.addEventListener("click", toggleTunedRefPreview);
+
+    els.resetCloneTuneBtn.addEventListener("click", () => {
+      stopTunedRefPreview();
+      state.cloneAge = "original";
+      state.clonePitch = 0;
+      state.cloneBright = 0;
+      state.cloneGender = "";
+      state.cloneTextures.clear();
+      els.clonePitchSlider.value = "0";
+      els.cloneBrightSlider.value = "0";
+      els.cloneGenderSelect.value = "";
+      els.cloneCustomNoteInput.value = "";
+      els.cloneTextureChips.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      updateCloneTuneUI();
     });
 
     els.trimStartSlider.addEventListener("input", updateTrimUI);
@@ -6107,6 +6506,7 @@ body.weiliang-mobile-mode {
   renderCueButtons("popular");
   bindEvents();
   setSpaceEffect("none");
+  updateCloneTuneUI();
   updateSelectionUI();
   renderSegmentTrack();
   updateInstructionPreview();
