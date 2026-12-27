@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#0c0e12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MiMo声音工坊" />
+  <meta name="apple-mobile-web-app-title" content="薇凉声音工坊" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmY3YTFhIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2UwNGQwMCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTYiIGZpbGw9InVybCgjYmcpIi8+CiAgPGcgZmlsbD0iI2ZmZmZmZiI+CiAgICA8cmVjdCB4PSIxMzYiIHk9IjIwMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjExMiIgcng9IjIwIi8+CiAgICA8cmVjdCB4PSIyMDQiIHk9IjEyOCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI1NiIgcng9IjIwIi8+CiAgICA8cmVjdCB4PSIyNzIiIHk9IjE2OCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjE3NiIgcng9IjIwIi8+CiAgICA8cmVjdCB4PSIzNDAiIHk9IjIxNiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjgwIiByeD0iMjAiLz4KICA8L2c+Cjwvc3ZnPgo=" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmY3YTFhIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2UwNGQwMCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTYiIGZpbGw9InVybCgjYmcpIi8+CiAgPGcgZmlsbD0iI2ZmZmZmZiI+CiAgICA8cmVjdCB4PSIxMzYiIHk9IjIwMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjExMiIgcng9IjIwIi8+CiAgICA8cmVjdCB4PSIyMDQiIHk9IjEyOCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjI1NiIgcng9IjIwIi8+CiAgICA8cmVjdCB4PSIyNzIiIHk9IjE2OCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjE3NiIgcng9IjIwIi8+CiAgICA8cmVjdCB4PSIzNDAiIHk9IjIxNiIgd2lkdGg9IjQwIiBoZWlnaHQ9IjgwIiByeD0iMjAiLz4KICA8L2c+Cjwvc3ZnPgo=" />
-  <title>MiMo 声音工坊 · 小米大模型 AI 语音创作台</title>
+  <title>薇凉声音工坊 · AI 语音创作台</title>
   <style>
 :root {
   --bg: #0c0e12;
@@ -1480,7 +1480,7 @@ input[type="range"] {
 }
 
 /* Mobile Standalone & PWA Touch Enhancements */
-body.mimo-mobile-mode {
+body.weiliang-mobile-mode {
   padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -1640,17 +1640,17 @@ body.mimo-mobile-mode {
   }
 
   /* Mobile pane switching */
-  body.mimo-mobile-mode[data-mobile-pane="studio"] .sidebar-col {
+  body.weiliang-mobile-mode[data-mobile-pane="studio"] .sidebar-col {
     display: none;
   }
 
-  body.mimo-mobile-mode[data-mobile-pane="player"] .console-col,
-  body.mimo-mobile-mode[data-mobile-pane="player"] .history-card {
+  body.weiliang-mobile-mode[data-mobile-pane="player"] .console-col,
+  body.weiliang-mobile-mode[data-mobile-pane="player"] .history-card {
     display: none;
   }
 
-  body.mimo-mobile-mode[data-mobile-pane="history"] .console-col,
-  body.mimo-mobile-mode[data-mobile-pane="history"] .player-card {
+  body.weiliang-mobile-mode[data-mobile-pane="history"] .console-col,
+  body.weiliang-mobile-mode[data-mobile-pane="history"] .player-card {
     display: none;
   }
 }
@@ -1666,13 +1666,13 @@ body.mimo-mobile-mode {
           <span></span><span></span><span></span><span></span>
         </div>
         <div>
-          <h1 class="brand-title">MiMo 声音工坊</h1>
-          <p class="brand-sub">小米 MiMo-V2.5-TTS · 声音克隆 / 文本创声 / 智能控速</p>
+          <h1 class="brand-title">薇凉声音工坊</h1>
+          <p class="brand-sub">AI 语音创作台 · 声音克隆 / 文本创声 / 智能控速</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <div id="apiStatusPill" class="status-pill status-warn" title="点击配置小米 API Key">
+        <div id="apiStatusPill" class="status-pill status-warn" title="点击配置 API Key">
           <span class="status-dot"></span>
           <span id="apiStatusText">未配置 API Key</span>
         </div>
@@ -1686,17 +1686,17 @@ body.mimo-mobile-mode {
     <section id="apiConfigPanel" class="api-drawer hidden" aria-label="API 配置">
       <div class="api-drawer-grid">
         <div class="field">
-          <label for="apiKeyInput">小米 MiMo API Key</label>
+          <label for="apiKeyInput">小米大模型 API Key</label>
           <div class="input-group">
             <input
               id="apiKeyInput"
               type="password"
-              placeholder="粘贴你的小米 MiMo API Key（如 sk-...）"
+              placeholder="粘贴你的小米 API Key（如 sk-...）"
               autocomplete="off"
             />
             <button id="toggleKeyVisBtn" class="btn btn-ghost btn-sm" type="button">显示</button>
           </div>
-          <small class="hint">仅保存在本机 <code>.mimo-config.json</code>，通过本地服务转发至小米官方接口。</small>
+          <small class="hint">仅保存在本机 <code>.weiliang-config.json</code>，通过本地服务转发至语音合成接口。</small>
         </div>
 
         <div class="field">
@@ -1707,7 +1707,7 @@ body.mimo-mobile-mode {
             value="https://api.xiaomimimo.com/v1"
             placeholder="https://api.xiaomimimo.com/v1"
           />
-          <small class="hint">默认使用小米官方开放平台端点，也可改为中转地址。</small>
+          <small class="hint">默认使用小米 API 端点，也可改为自定义兼容中转地址。</small>
         </div>
 
         <div class="api-drawer-actions">
@@ -1733,7 +1733,7 @@ body.mimo-mobile-mode {
           </button>
           <button class="mode-tab" data-mode="preset" role="tab" aria-selected="false" type="button">
             <span class="mode-tab-title">预置音色</span>
-            <span class="mode-tab-desc">小米官方 9 款精品声线</span>
+            <span class="mode-tab-desc">9 款精选预置声线</span>
           </button>
         </nav>
 
@@ -1855,8 +1855,8 @@ body.mimo-mobile-mode {
         <section id="panel-preset" class="card mode-panel hidden">
           <div class="card-head">
             <div>
-              <h2>选择官方预置音色</h2>
-              <p class="card-sub">使用 <code>mimo-v2.5-tts</code> 预置精品声线，同样支持下方语速、情绪与方言导演控制</p>
+              <h2>选择预置精品音色</h2>
+              <p class="card-sub">使用 <code>mimo-v2.5-tts</code> 预置声线，同样支持下方语速、情绪与方言导演控制</p>
             </div>
           </div>
           <div id="presetVoiceGrid" class="voice-grid"></div>
@@ -1887,7 +1887,7 @@ body.mimo-mobile-mode {
               id="scriptInput"
               rows="4"
               placeholder="在这里输入你想让 AI 朗读的文字内容，用鼠标框选其中任意字句可单独设定疑问、高兴、放慢等局部语气..."
-            >你好！欢迎来到 MiMo 声音工坊。你真的准备好体验 AI 声音创作了吗？无论是模仿你上传的声音样本，还是用文字描述凭空创造全新声线，我都可以为你自然演绎每一句话。</textarea>
+            >你好！欢迎来到薇凉声音工坊。你真的准备好体验 AI 声音创作了吗？无论是模仿你上传的声音样本，还是用文字描述凭空创造全新声线，我都可以为你自然演绎每一句话。</textarea>
 
             <!-- Live Selection Quick Action Strip -->
             <div id="selectionActionBar" class="selection-bar">
@@ -2087,7 +2087,7 @@ body.mimo-mobile-mode {
 
           <!-- Transparent Compiled Payload Preview -->
           <details class="prompt-preview">
-            <summary>查看发送给小米 API 的完整导演指令与精修台词</summary>
+            <summary>查看发送给接口的完整导演指令与精修台词</summary>
             <div class="preview-split">
               <div>
                 <div class="preview-subhead">全局导演指令（user）</div>
@@ -2109,7 +2109,7 @@ body.mimo-mobile-mode {
                   <option value="mp3">MP3（轻量便携）</option>
                 </select>
               </label>
-              <label class="inline-opt" title="一般保持自动即可；若小米平台更新了模型版本号可手动覆盖">
+              <label class="inline-opt" title="一般保持自动即可；若模型版本更新可手动覆盖">
                 <span>模型 ID</span>
                 <input id="modelOverrideInput" type="text" placeholder="自动匹配模式" />
               </label>
@@ -2252,15 +2252,16 @@ body.mimo-mobile-mode {
 
   <script>
 /* ============================================================================
- * MiMo 声音工坊 · 手机端独立离线引擎 (Direct Xiaomi MiMo CORS + IndexedDB)
- * 无需任何电脑或后端服务器，手机打开即可直连小米 MiMo-V2.5-TTS 接口并本地保存作品
+ * 薇凉声音工坊 · 手机端独立离线引擎 (Direct API CORS + IndexedDB)
+ * 无需任何电脑或后端服务器，手机打开即可直连语音合成接口并本地保存作品
  * ============================================================================ */
 (() => {
   "use strict";
 
   const origFetch = window.fetch.bind(window);
-  const CONFIG_KEY = "mimo_voice_studio_mobile_cfg_v1";
-  const DB_NAME = "MiMoVoiceStudioMobileDB";
+  const CONFIG_KEY = "weiliang_voice_studio_mobile_cfg_v1";
+  const LEGACY_CONFIG_KEY = "mimo_voice_studio_mobile_cfg_v1";
+  const DB_NAME = "WeiliangVoiceStudioMobileDB";
   const STORE_NAME = "history";
 
   // In-memory fallback for restricted WebViews (e.g., file:// or WeChat viewer)
@@ -2270,7 +2271,7 @@ body.mimo-mobile-mode {
 
   function loadCfg() {
     try {
-      const raw = localStorage.getItem(CONFIG_KEY);
+      const raw = localStorage.getItem(CONFIG_KEY) || localStorage.getItem(LEGACY_CONFIG_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         memConfig = {
@@ -2448,7 +2449,7 @@ body.mimo-mobile-mode {
     const cfg = loadCfg();
     const apiKey = (reqBody.apiKey || cfg.apiKey || "").trim();
     if (!apiKey) {
-      return jsonResponse({ ok: false, error: "请先点击右上角「API 设置」填写你的小米 MiMo API Key。" }, 400);
+      return jsonResponse({ ok: false, error: "请先点击右上角「API 设置」填写你的小米 API Key。" }, 400);
     }
     const baseUrl = (reqBody.baseUrl || cfg.baseUrl || "https://api.xiaomimimo.com/v1").trim().replace(/\/+$/, "");
     const endpoint = `${baseUrl}/chat/completions`;
@@ -2500,7 +2501,7 @@ body.mimo-mobile-mode {
 
     if (!upstreamRes.ok) {
       const errTxt = await upstreamRes.text().catch(() => "");
-      let msg = `小米 MiMo API 返回错误 (HTTP ${upstreamRes.status})`;
+      let msg = `语音合成 API 返回错误 (HTTP ${upstreamRes.status})`;
       try {
         const j = JSON.parse(errTxt);
         if (j && j.error && j.error.message) msg = `HTTP ${upstreamRes.status}: ${j.error.message}`;
@@ -2540,7 +2541,7 @@ body.mimo-mobile-mode {
     const id = (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : String(Date.now()) + Math.random().toString(36).slice(2)).slice(0, 12);
     const ext = fmt === "mp3" ? "mp3" : "wav";
     const mimeType = ext === "mp3" ? "audio/mpeg" : "audio/wav";
-    const filename = `mimo_${mode}_${formatStamp()}_${id}.${ext}`;
+    const filename = `weiliang_${mode}_${formatStamp()}_${id}.${ext}`;
     const audioBlob = new Blob([audioBytes], { type: mimeType });
 
     const record = {
@@ -2566,7 +2567,7 @@ body.mimo-mobile-mode {
     const item = toClientItem(record);
 
     // Notify mobile bottom nav that new audio is ready
-    window.dispatchEvent(new CustomEvent("mimo:mobile-generated", { detail: item }));
+    window.dispatchEvent(new CustomEvent("weiliang:mobile-generated", { detail: item }));
 
     return jsonResponse({ ok: true, item, audioBase64, transcript });
   }
@@ -2632,13 +2633,13 @@ body.mimo-mobile-mode {
 
   // Mobile UX Bootstrapping (bottom nav, WeChat hint, local storage copy updates)
   window.addEventListener("DOMContentLoaded", () => {
-    document.body.classList.add("mimo-mobile-mode");
+    document.body.classList.add("weiliang-mobile-mode");
     document.body.dataset.mobilePane = "studio";
 
     // Update desktop-centric wording cleanly for mobile users
     const apiHint = document.querySelector("#apiConfigPanel .hint");
     if (apiHint) {
-      apiHint.textContent = "仅保存在当前手机浏览器本地，请求将直接加密发送至小米 MiMo 官方接口，无需电脑中转。";
+      apiHint.textContent = "仅保存在当前手机浏览器本地，请求将直接加密发送至语音合成 API，无需电脑中转。";
     }
     const histSub = document.querySelector(".history-card .card-sub");
     if (histSub) {
@@ -2683,7 +2684,7 @@ body.mimo-mobile-mode {
     });
 
     // When a new voice finishes generating on mobile, light up & switch to Player pane!
-    window.addEventListener("mimo:mobile-generated", () => {
+    window.addEventListener("weiliang:mobile-generated", () => {
       const playerBtn = nav.querySelector('[data-pane="player"]');
       if (window.innerWidth <= 900) {
         setMobilePane("player");
@@ -2718,7 +2719,7 @@ body.mimo-mobile-mode {
   // Data Definitions
   // =========================================================================
   const PRESET_VOICES = [
-    { id: "mimo_default", name: "MiMo 默认", lang: "中/英", desc: "平台默认音色（国内为冰糖）" },
+    { id: "mimo_default", name: "默认音色", lang: "中/英", desc: "默认推荐音色（中文默认为冰糖）" },
     { id: "冰糖", name: "冰糖", lang: "中文女", desc: "清澈甜美、元气自然的年轻女声" },
     { id: "茉莉", name: "茉莉", lang: "中文女", desc: "温柔知性、沉静优雅的成熟女声" },
     { id: "苏打", name: "苏打", lang: "中文男", desc: "阳光活力、干净爽朗的年轻男声" },
@@ -2758,9 +2759,9 @@ body.mimo-mobile-mode {
 
   const SAMPLE_SCRIPTS = {
     multi: "诶，你真的决定今天出发了吗？太棒了！我就知道你一定行！不过路上风大……记得多穿件衣服，到了给我发个消息。",
-    zh: "你好！欢迎来到 MiMo 声音工坊。你真的准备好体验 AI 声音创作了吗？无论是模仿你上传的声音样本，还是用文字描述凭空创造全新声线，我都可以为你自然演绎每一句话。",
+    zh: "你好！欢迎来到薇凉声音工坊。你真的准备好体验 AI 声音创作了吗？无论是模仿你上传的声音样本，还是用文字描述凭空创造全新声线，我都可以为你自然演绎每一句话。",
     story: "夜色渐渐深了，窗外下起了细密的小雨……桌面上的台灯泛着温暖的橘色微光。这一刻，时间仿佛慢了下来，一切喧嚣都退到了很远很远的地方。",
-    en: "Welcome to MiMo Voice Studio! Are you really ready to design your own voice? Whether you are cloning a reference audio clip or crafting a new persona from text, every phrase can carry its own rhythm and emotion."
+    en: "Welcome to Weiliang Voice Studio! Are you really ready to design your own voice? Whether you are cloning a reference audio clip or crafting a new persona from text, every phrase can carry its own rhythm and emotion."
   };
 
   // 局部片段精调可选语气列表（使用小米 MiMo-V2.5-TTS 原生简短标签，避免长句干扰对齐）
@@ -3064,7 +3065,7 @@ body.mimo-mobile-mode {
     if (item && item.title && item.title.trim()) {
       return sanitizeFilename(item.title);
     }
-    return ((item && item.filename) || "mimo_voice.wav").replace(/\.[^.]+$/, "");
+    return ((item && item.filename) || "weiliang_voice.wav").replace(/\.[^.]+$/, "");
   }
 
   function isOutTrimActive() {
@@ -4430,7 +4431,7 @@ body.mimo-mobile-mode {
     const baseUrl = els.baseUrlInput.value.trim() || "https://api.xiaomimimo.com/v1";
 
     if (!keyVal && !state.hasSavedKey) {
-      showBanner("请先粘贴你的小米 MiMo API Key。", "error");
+      showBanner("请先粘贴你的小米 API Key。", "error");
       return;
     }
 
@@ -4649,7 +4650,7 @@ body.mimo-mobile-mode {
     if (!inlineKey && !state.hasSavedKey) {
       els.apiConfigPanel.classList.remove("hidden");
       els.apiKeyInput.focus();
-      showBanner("请先在上方填写并保存你的小米 MiMo API Key。", "error");
+      showBanner("请先在上方填写并保存你的小米 API Key。", "error");
       return;
     }
 
@@ -4675,13 +4676,13 @@ body.mimo-mobile-mode {
     try {
       let referenceAudioDataUrl = "";
       if (state.mode === "clone") {
-        showBanner("正在将参考声音片段编码为标准 24kHz WAV 并提交小米 MiMo 克隆模型...", "info");
+        showBanner("正在将参考声音片段编码为标准 24kHz WAV 并提交声音克隆模型...", "info");
         referenceAudioDataUrl = await renderTrimmedReferenceWavBase64();
         if (referenceAudioDataUrl.length > 10 * 1024 * 1024) {
           throw new Error("截取后的参考音频 Base64 超过 10MB 限制，请缩短裁剪区间（推荐 5~15 秒）。");
         }
       } else {
-        showBanner("正在请求小米 MiMo-V2.5-TTS 大模型合成语音...", "info");
+        showBanner("正在请求语音合成模型生成音频...", "info");
       }
 
       const compiledText = buildCompiledScript();
