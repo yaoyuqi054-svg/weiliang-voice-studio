@@ -535,6 +535,23 @@ input[type="range"] {
   flex-wrap: wrap;
 }
 
+.mobile-file-tip {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-align: left;
+  line-height: 1.55;
+  max-width: 620px;
+}
+
+.mobile-file-tip strong {
+  color: #ffd3b3;
+}
+
 .large-file-notice {
   background: var(--warn-soft);
   border: 1px solid rgba(245, 158, 11, 0.42);
@@ -1796,11 +1813,11 @@ body.weiliang-mobile-mode {
           <div class="card-head">
             <div>
               <h2>参考声音样本</h2>
-              <p class="card-sub">支持直接选取手机录音机音频、本地文件或现场录音（推荐截取 5~15 秒清晰单人声）；<strong>大于 10MB 的文件自动开启安全截取</strong></p>
+              <p class="card-sub">支持从手机文件管理选取录音机已有录音、音视频或现场录音（推荐 5~15 秒清晰单人声）；<strong>大于 10MB 自动开启安全截取</strong></p>
             </div>
             <div class="head-actions">
               <button id="pickRecorderBtn" class="btn btn-secondary btn-sm" type="button">
-                录音机 / 音频库
+                选择本地录音文件
               </button>
               <button id="recordBtn" class="btn btn-outline btn-sm" type="button">
                 <span class="rec-dot"></span>
@@ -1809,18 +1826,20 @@ body.weiliang-mobile-mode {
             </div>
           </div>
 
-          <input id="refRecorderInput" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.amr,.3gp,.ogg,.flac,.opus,.caf" hidden />
-          <input id="refFileInput" type="file" accept="*/*" hidden />
+          <!-- 不设 audio/* accept，避免安卓系统劫持跳转到录音机“只能现场新录”界面 -->
+          <input id="refFileInput" type="file" hidden />
 
           <div id="dropzone" class="dropzone" tabindex="0">
             <div class="dropzone-icon">♪</div>
             <div class="dropzone-text">
-              <strong>选择手机录音机已有音频 / 音视频文件，或拖拽到此处</strong>
-              <span>支持 M4A / MP3 / WAV / AAC / AMR / FLAC / OGG / MP4 · 超过 10MB 自动流式截取（上传自动压缩至 10MB 内）</span>
+              <strong>从手机文件管理选取已有录音 / 音视频，或拖拽到此处</strong>
+              <span>支持 M4A / MP3 / WAV / AAC / FLAC / OGG / MP4 · 大于 10MB 自动进入流式片段截取</span>
             </div>
             <div class="dropzone-actions">
-              <button id="dropPickRecorderBtn" class="btn btn-primary btn-sm" type="button">从录音机 / 音频库选择</button>
-              <button id="dropPickAllBtn" class="btn btn-secondary btn-sm" type="button">浏览全部文件（含视频提取）</button>
+              <button id="dropPickRecorderBtn" class="btn btn-primary btn-sm" type="button">浏览文件选择已有录音</button>
+            </div>
+            <div class="mobile-file-tip">
+              📱 <strong>手机选录音机已有文件提示：</strong>弹出选项时请选 <strong>「文件 / 文件管理」</strong>（不要点“录音机”，系统录音机入口只能现场新录）→ 在文件管理点 <strong>「音频」</strong> 分类，或打开 <code>MIUI/sound_recorder</code> / <code>Recordings</code> / <code>Sounds</code> 文件夹即可选中已有录音。
             </div>
           </div>
 
@@ -3025,11 +3044,9 @@ body.weiliang-mobile-mode {
     panelPreset: $("panel-preset"),
 
     dropzone: $("dropzone"),
-    refRecorderInput: $("refRecorderInput"),
     refFileInput: $("refFileInput"),
     pickRecorderBtn: $("pickRecorderBtn"),
     dropPickRecorderBtn: $("dropPickRecorderBtn"),
-    dropPickAllBtn: $("dropPickAllBtn"),
     recordBtn: $("recordBtn"),
     recordBtnLabel: $("recordBtnLabel"),
     refLoadedBox: $("refLoadedBox"),
@@ -4438,7 +4455,7 @@ body.weiliang-mobile-mode {
         "info"
       );
     } catch (err) {
-      showBanner(`无法解析该音频文件，请确认文件包含有效音轨（${err.message}）。`, "error");
+      showBanner(`无法读取该文件的音轨，请确认选中的是有效音频或视频文件（支持 MP3 / M4A / WAV / AAC / FLAC / OGG / MP4，详情：${err.message}）。`, "error");
     }
   }
 
@@ -5750,24 +5767,19 @@ body.weiliang-mobile-mode {
       tab.addEventListener("click", () => setMode(tab.dataset.mode));
     });
 
-    // Dropzone & Dual File Inputs (Phone Voice Recorder + All Files)
-    const openRecorderPicker = (e) => {
-      if (e) e.stopPropagation();
-      els.refRecorderInput.click();
-    };
-    const openAllFilesPicker = (e) => {
+    // Dropzone & File Picker (no audio/* accept so Android opens File Manager instead of live-only Recorder)
+    const openFilePicker = (e) => {
       if (e) e.stopPropagation();
       els.refFileInput.click();
     };
-    if (els.pickRecorderBtn) els.pickRecorderBtn.addEventListener("click", openRecorderPicker);
-    if (els.dropPickRecorderBtn) els.dropPickRecorderBtn.addEventListener("click", openRecorderPicker);
-    if (els.dropPickAllBtn) els.dropPickAllBtn.addEventListener("click", openAllFilesPicker);
+    if (els.pickRecorderBtn) els.pickRecorderBtn.addEventListener("click", openFilePicker);
+    if (els.dropPickRecorderBtn) els.dropPickRecorderBtn.addEventListener("click", openFilePicker);
 
-    els.dropzone.addEventListener("click", () => els.refRecorderInput.click());
+    els.dropzone.addEventListener("click", openFilePicker);
     els.dropzone.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        els.refRecorderInput.click();
+        els.refFileInput.click();
       }
     });
     els.dropzone.addEventListener("dragover", (e) => {
@@ -5780,11 +5792,6 @@ body.weiliang-mobile-mode {
       els.dropzone.classList.remove("dragover");
       const file = e.dataTransfer.files && e.dataTransfer.files[0];
       if (file) loadReferenceAudioBlob(file, file.name);
-    });
-    els.refRecorderInput.addEventListener("change", () => {
-      const file = els.refRecorderInput.files && els.refRecorderInput.files[0];
-      if (file) loadReferenceAudioBlob(file, file.name);
-      els.refRecorderInput.value = "";
     });
     els.refFileInput.addEventListener("change", () => {
       const file = els.refFileInput.files && els.refFileInput.files[0];
