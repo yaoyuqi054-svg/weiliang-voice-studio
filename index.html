@@ -526,6 +526,60 @@ input[type="range"] {
   color: var(--text-muted);
 }
 
+.dropzone-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.large-file-notice {
+  background: var(--warn-soft);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 12px;
+  color: #fde68a;
+}
+
+.large-file-notice strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12.5px;
+  color: #fcd34d;
+}
+
+.large-file-notice p {
+  margin: 0;
+  color: #f3e8c6;
+  line-height: 1.5;
+}
+
+.ref-locator-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.ref-locator-bar input[type="range"] {
+  flex: 1;
+  min-width: 110px;
+}
+
+.ref-locator-marks {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
 .rec-dot {
   width: 8px;
   height: 8px;
@@ -1742,9 +1796,12 @@ body.weiliang-mobile-mode {
           <div class="card-head">
             <div>
               <h2>参考声音样本</h2>
-              <p class="card-sub">上传含有人声的音频或视频文件（推荐截取 5~15 秒清晰单人声），自动转码为 WAV 发送给 <code>mimo-v2.5-tts-voiceclone</code></p>
+              <p class="card-sub">支持直接选取手机录音机音频、本地文件或现场录音（推荐截取 5~15 秒清晰单人声）；<strong>大于 10MB 的文件自动开启安全截取</strong></p>
             </div>
             <div class="head-actions">
+              <button id="pickRecorderBtn" class="btn btn-secondary btn-sm" type="button">
+                录音机 / 音频库
+              </button>
               <button id="recordBtn" class="btn btn-outline btn-sm" type="button">
                 <span class="rec-dot"></span>
                 <span id="recordBtnLabel">麦克风录音</span>
@@ -1752,12 +1809,18 @@ body.weiliang-mobile-mode {
             </div>
           </div>
 
+          <input id="refRecorderInput" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.amr,.3gp,.ogg,.flac,.opus,.caf" hidden />
+          <input id="refFileInput" type="file" accept="*/*" hidden />
+
           <div id="dropzone" class="dropzone" tabindex="0">
-            <input id="refFileInput" type="file" accept="audio/*,video/mp4,video/webm,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm,.mp4" hidden />
             <div class="dropzone-icon">♪</div>
             <div class="dropzone-text">
-              <strong>拖拽音频/视频文件到此处，或点击选择文件</strong>
-              <span>支持 MP3 / WAV / M4A / FLAC / OGG / MP4 · 自动提取清晰人声 WAV（限 10MB 内）</span>
+              <strong>选择手机录音机已有音频 / 音视频文件，或拖拽到此处</strong>
+              <span>支持 M4A / MP3 / WAV / AAC / AMR / FLAC / OGG / MP4 · 超过 10MB 自动流式截取（上传自动压缩至 10MB 内）</span>
+            </div>
+            <div class="dropzone-actions">
+              <button id="dropPickRecorderBtn" class="btn btn-primary btn-sm" type="button">从录音机 / 音频库选择</button>
+              <button id="dropPickAllBtn" class="btn btn-secondary btn-sm" type="button">浏览全部文件（含视频提取）</button>
             </div>
           </div>
 
@@ -1765,7 +1828,7 @@ body.weiliang-mobile-mode {
           <div id="refLoadedBox" class="ref-loaded hidden">
             <div class="ref-meta-row">
               <div class="ref-file-info">
-                <span class="badge badge-orange">参考样本已就绪</span>
+                <span id="refStatusBadge" class="badge badge-orange">参考样本已就绪</span>
                 <strong id="refFileName">sample.wav</strong>
                 <span id="refFileStats" class="muted-text"></span>
               </div>
@@ -1775,22 +1838,40 @@ body.weiliang-mobile-mode {
               </div>
             </div>
 
-            <div class="waveform-box">
+            <!-- >10MB Large File Mode Alert -->
+            <div id="refLargeNotice" class="large-file-notice hidden">
+              <strong id="refLargeNoticeTitle">检测到大文件（超过 10MB 上限）· 已自动进入流式片段截取模式</strong>
+              <p>请使用下方播放器试听原录音，定位到最清晰的人声片段后点「设为起点 / 终点」或拖动滑块截取 5~15 秒；合成时将仅提取该片段并自动转为约 0.5~1.5MB 的清晰 WAV 发送。</p>
+            </div>
+
+            <div id="refWaveBox" class="waveform-box">
               <canvas id="refWaveCanvas" width="720" height="84"></canvas>
+            </div>
+
+            <!-- Full-File Playback Locator Bar (works even for 100MB+ recordings without RAM crash) -->
+            <div id="refLocatorBar" class="ref-locator-bar">
+              <button id="playFullRefBtn" class="mini-btn mini-btn-accent" type="button">▶ 试听原文件定位</button>
+              <input id="refLocatorSlider" type="range" min="0" max="10" step="0.1" value="0" />
+              <span id="refLocatorTime" class="mono trim-time-val">00:00.0</span>
+              <div class="ref-locator-marks">
+                <button id="markRefStartBtn" class="mini-btn" type="button" title="将当前播放位置设为截取起点">设为起点</button>
+                <button id="markRefEndBtn" class="mini-btn" type="button" title="将当前播放位置设为截取终点">设为终点</button>
+                <button id="quick12sRefBtn" class="mini-btn" type="button" title="从当前起点自动向后截取 12 秒（最佳克隆时长）">选 12 秒</button>
+              </div>
             </div>
 
             <div class="trim-controls">
               <div class="trim-field">
                 <div class="slider-label-row">
                   <label for="trimStartSlider">起始时间</label>
-                  <span id="trimStartVal" class="mono">0.0s</span>
+                  <span id="trimStartVal" class="mono">00:00.0</span>
                 </div>
                 <input id="trimStartSlider" type="range" min="0" max="10" step="0.1" value="0" />
               </div>
               <div class="trim-field">
                 <div class="slider-label-row">
                   <label for="trimEndSlider">结束时间</label>
-                  <span id="trimEndVal" class="mono">10.0s</span>
+                  <span id="trimEndVal" class="mono">00:10.0</span>
                 </div>
                 <input id="trimEndSlider" type="range" min="0" max="10" step="0.1" value="10" />
               </div>
@@ -2862,6 +2943,14 @@ body.weiliang-mobile-mode {
     hasSavedKey: false,
     // Reference audio state (Voice Clone)
     refBuffer: null,
+    refBlob: null,
+    refObjectUrl: "",
+    refMediaAudio: new Audio(),
+    refDuration: 0,
+    refFileBytes: 0,
+    refLargeMode: false,
+    refClipStopAt: null,
+    refRafId: null,
     refFileName: "",
     trimStart: 0,
     trimEnd: 0,
@@ -2936,15 +3025,29 @@ body.weiliang-mobile-mode {
     panelPreset: $("panel-preset"),
 
     dropzone: $("dropzone"),
+    refRecorderInput: $("refRecorderInput"),
     refFileInput: $("refFileInput"),
+    pickRecorderBtn: $("pickRecorderBtn"),
+    dropPickRecorderBtn: $("dropPickRecorderBtn"),
+    dropPickAllBtn: $("dropPickAllBtn"),
     recordBtn: $("recordBtn"),
     recordBtnLabel: $("recordBtnLabel"),
     refLoadedBox: $("refLoadedBox"),
+    refStatusBadge: $("refStatusBadge"),
+    refLargeNotice: $("refLargeNotice"),
+    refLargeNoticeTitle: $("refLargeNoticeTitle"),
     refFileName: $("refFileName"),
     refFileStats: $("refFileStats"),
     playRefBtn: $("playRefBtn"),
     clearRefBtn: $("clearRefBtn"),
     refWaveCanvas: $("refWaveCanvas"),
+    refLocatorBar: $("refLocatorBar"),
+    playFullRefBtn: $("playFullRefBtn"),
+    refLocatorSlider: $("refLocatorSlider"),
+    refLocatorTime: $("refLocatorTime"),
+    markRefStartBtn: $("markRefStartBtn"),
+    markRefEndBtn: $("markRefEndBtn"),
+    quick12sRefBtn: $("quick12sRefBtn"),
     trimStartSlider: $("trimStartSlider"),
     trimEndSlider: $("trimEndSlider"),
     trimStartVal: $("trimStartVal"),
@@ -3768,25 +3871,302 @@ body.weiliang-mobile-mode {
     return bytes;
   }
 
-  async function renderTrimmedReferenceWavBase64() {
-    if (!state.refBuffer) return "";
+  async function resampleBufferSliceTo24kWavDataUrl(audioBuffer, startSec, durSec) {
     const targetSampleRate = 24000;
-    const startSec = Math.max(0, state.trimStart);
-    const endSec = Math.min(state.refBuffer.duration, state.trimEnd);
-    const durSec = Math.max(0.5, endSec - startSec);
-
-    const frameCount = Math.ceil(durSec * targetSampleRate);
+    const safeStart = Math.max(0, Math.min(audioBuffer.duration, startSec));
+    const safeDur = Math.max(0.5, Math.min(audioBuffer.duration - safeStart, durSec));
+    const frameCount = Math.ceil(safeDur * targetSampleRate);
     const offline = new OfflineAudioContext(1, frameCount, targetSampleRate);
     const src = offline.createBufferSource();
-    src.buffer = state.refBuffer;
+    src.buffer = audioBuffer;
     src.connect(offline.destination);
-    src.start(0, startSec, durSec);
+    src.start(0, safeStart, safeDur);
 
     const rendered = await offline.startRendering();
     const mono = rendered.getChannelData(0);
     const wavBytes = encodeWav16Bit(mono, targetSampleRate);
     const b64 = uint8ToBase64(wavBytes);
     return `data:audio/wav;base64,${b64}`;
+  }
+
+  // Strategy 2: Byte-level RIFF/WAV slice so even a 500MB WAV extracts a 12s clip in ~20ms
+  async function trySliceLargeWavBlob(blob, startSec, durSec) {
+    const headBuf = await blob.slice(0, Math.min(blob.size, 65536)).arrayBuffer();
+    const dv = new DataView(headBuf);
+    if (headBuf.byteLength < 44) return null;
+    const str4 = (off) => String.fromCharCode(dv.getUint8(off), dv.getUint8(off + 1), dv.getUint8(off + 2), dv.getUint8(off + 3));
+    if (str4(0) !== "RIFF" || str4(8) !== "WAVE") return null;
+
+    let fmtOffset = -1;
+    let fmtSize = 0;
+    let dataOffset = -1;
+    let dataSize = 0;
+    let pos = 12;
+    while (pos + 8 <= headBuf.byteLength) {
+      const id = str4(pos);
+      const sz = dv.getUint32(pos + 4, true);
+      if (id === "fmt ") {
+        fmtOffset = pos + 8;
+        fmtSize = sz;
+      } else if (id === "data") {
+        dataOffset = pos + 8;
+        dataSize = sz;
+        break;
+      }
+      pos += 8 + sz + (sz % 2);
+    }
+    if (fmtOffset < 0 || dataOffset < 0) return null;
+
+    const audioFormat = dv.getUint16(fmtOffset, true);
+    if (audioFormat !== 1 && audioFormat !== 3) return null; // PCM or IEEE float
+    const byteRate = dv.getUint32(fmtOffset + 8, true);
+    const blockAlign = dv.getUint16(fmtOffset + 12, true);
+    if (!byteRate || !blockAlign) return null;
+
+    const startByte = Math.floor((startSec * byteRate) / blockAlign) * blockAlign;
+    const wantBytes = Math.ceil((durSec * byteRate) / blockAlign) * blockAlign;
+    const availEnd = Math.min(blob.size, dataOffset + dataSize);
+    const sliceStart = Math.min(availEnd, dataOffset + startByte);
+    const sliceEnd = Math.min(availEnd, sliceStart + wantBytes);
+    const sliceLen = sliceEnd - sliceStart;
+    if (sliceLen <= 0) return null;
+
+    const sliceBytes = new Uint8Array(await blob.slice(sliceStart, sliceEnd).arrayBuffer());
+    const fmtBytes = new Uint8Array(headBuf, fmtOffset, fmtSize);
+    const miniWav = new ArrayBuffer(12 + 8 + fmtSize + 8 + sliceLen);
+    const mv = new DataView(miniWav);
+    const u8 = new Uint8Array(miniWav);
+    const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) mv.setUint8(o + i, s.charCodeAt(i)); };
+
+    writeStr(0, "RIFF");
+    mv.setUint32(4, miniWav.byteLength - 8, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    mv.setUint32(16, fmtSize, true);
+    u8.set(fmtBytes, 20);
+    const dataHdrOff = 20 + fmtSize;
+    writeStr(dataHdrOff, "data");
+    mv.setUint32(dataHdrOff + 4, sliceLen, true);
+    u8.set(sliceBytes, dataHdrOff + 8);
+
+    const ctx = getAudioContext();
+    const decoded = await ctx.decodeAudioData(miniWav);
+    return resampleBufferSliceTo24kWavDataUrl(decoded, 0, decoded.duration);
+  }
+
+  // Strategy 5: Universal streaming capture via HTMLAudioElement + Web Audio (works for 100MB+ M4A/MP4/AMR)
+  function captureClipViaStreamingAudio(objectUrl, startSec, durSec, onProgress) {
+    return new Promise((resolve, reject) => {
+      const ctx = getAudioContext();
+      const el = new Audio();
+      el.src = objectUrl;
+      el.preload = "auto";
+      el.crossOrigin = "anonymous";
+
+      let srcNode = null;
+      let procNode = null;
+      let muteGain = null;
+      const chunks = [];
+      let totalSamples = 0;
+      const maxSamples = Math.ceil(durSec * ctx.sampleRate);
+      let finished = false;
+
+      const cleanup = () => {
+        try { el.pause(); } catch {}
+        try { el.src = ""; } catch {}
+        try { if (procNode) procNode.disconnect(); } catch {}
+        try { if (srcNode) srcNode.disconnect(); } catch {}
+        try { if (muteGain) muteGain.disconnect(); } catch {}
+      };
+
+      const finish = async () => {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        if (totalSamples < 4000) {
+          reject(new Error("未能从该大文件中捕获到有效音频数据，请确认文件包含可播放人声。"));
+          return;
+        }
+        try {
+          const merged = new Float32Array(totalSamples);
+          let off = 0;
+          for (const c of chunks) {
+            merged.set(c, off);
+            off += c.length;
+          }
+          const tmpBuf = ctx.createBuffer(1, merged.length, ctx.sampleRate);
+          tmpBuf.copyToChannel(merged, 0);
+          const dataUrl = await resampleBufferSliceTo24kWavDataUrl(tmpBuf, 0, tmpBuf.duration);
+          resolve(dataUrl);
+        } catch (err) {
+          reject(err);
+        }
+      };
+
+      el.addEventListener("error", () => {
+        if (!finished) {
+          finished = true;
+          cleanup();
+          reject(new Error("浏览器无法解码播放该音频格式，建议转换为 M4A / MP3 / WAV。"));
+        }
+      });
+
+      el.addEventListener("loadedmetadata", () => {
+        try {
+          srcNode = ctx.createMediaElementSource(el);
+          procNode = ctx.createScriptProcessor(4096, 1, 1);
+          muteGain = ctx.createGain();
+          muteGain.gain.value = 0.0001; // Silent capture during extraction
+
+          procNode.onaudioprocess = (ev) => {
+            if (finished || el.paused) return;
+            const inputData = ev.inputBuffer.getChannelData(0);
+            const remain = maxSamples - totalSamples;
+            if (remain <= 0) {
+              finish();
+              return;
+            }
+            const take = Math.min(inputData.length, remain);
+            chunks.push(new Float32Array(inputData.subarray(0, take)));
+            totalSamples += take;
+            if (onProgress) {
+              onProgress(Math.min(durSec, totalSamples / ctx.sampleRate), durSec);
+            }
+            if (totalSamples >= maxSamples) {
+              finish();
+            }
+          };
+
+          srcNode.connect(procNode);
+          procNode.connect(muteGain);
+          muteGain.connect(ctx.destination);
+
+          el.currentTime = Math.max(0, startSec);
+          el.play().catch((err) => {
+            if (!finished) {
+              finished = true;
+              cleanup();
+              reject(err);
+            }
+          });
+        } catch (err) {
+          if (!finished) {
+            finished = true;
+            cleanup();
+            reject(err);
+          }
+        }
+      });
+
+      el.addEventListener("ended", () => finish());
+    });
+  }
+
+  async function renderTrimmedReferenceWavBase64() {
+    const startSec = Math.max(0, state.trimStart);
+    const totalDur = state.refBuffer ? state.refBuffer.duration : state.refDuration;
+    const endSec = Math.min(totalDur, state.trimEnd);
+    const durSec = Math.max(0.5, endSec - startSec);
+
+    // Strategy 1: Already decoded in memory
+    if (state.refBuffer) {
+      return resampleBufferSliceTo24kWavDataUrl(state.refBuffer, startSec, durSec);
+    }
+
+    if (!state.refBlob) return "";
+
+    // Strategy 2: Fast byte-level slice for large WAV files (even 500MB+)
+    if (/\.wav$/i.test(state.refFileName) || state.refBlob.type === "audio/wav" || state.refBlob.type === "audio/x-wav") {
+      try {
+        const sliced = await trySliceLargeWavBlob(state.refBlob, startSec, durSec);
+        if (sliced) return sliced;
+      } catch (err) {
+        console.warn("Large WAV fast slice skipped:", err);
+      }
+    }
+
+    // Strategy 3: For 10MB~32MB compressed files, direct decode is usually instant on modern devices
+    if (state.refBlob.size <= 32 * 1024 * 1024) {
+      try {
+        const ab = await state.refBlob.arrayBuffer();
+        const ctx = getAudioContext();
+        const decoded = await ctx.decodeAudioData(ab.slice(0));
+        return resampleBufferSliceTo24kWavDataUrl(decoded, startSec, durSec);
+      } catch (err) {
+        console.warn("Direct decode fallback to streaming capture:", err);
+      }
+    }
+
+    // Strategy 4: Byte-slice for large MP3 (>32MB)
+    if ((/\.mp3$/i.test(state.refFileName) || state.refBlob.type === "audio/mpeg") && totalDur > 0) {
+      try {
+        const padSec = 2.0;
+        const estStart = Math.max(0, startSec - padSec);
+        const estEnd = Math.min(totalDur, endSec + padSec);
+        const byteStart = Math.floor((estStart / totalDur) * state.refBlob.size);
+        const byteEnd = Math.min(state.refBlob.size, Math.ceil((estEnd / totalDur) * state.refBlob.size));
+        const chunkBuf = await state.refBlob.slice(byteStart, byteEnd).arrayBuffer();
+        const ctx = getAudioContext();
+        const decodedChunk = await ctx.decodeAudioData(chunkBuf);
+        const innerOffset = Math.max(0, Math.min(decodedChunk.duration - 0.5, startSec - estStart));
+        return resampleBufferSliceTo24kWavDataUrl(decodedChunk, innerOffset, durSec);
+      } catch (err) {
+        console.warn("MP3 slice fallback to streaming capture:", err);
+      }
+    }
+
+    // Strategy 5: Universal streaming capture (handles any 100MB+ M4A/MP4/AAC/AMR file safely)
+    if (!state.refObjectUrl) throw new Error("参考音频未就绪，请重新选择文件。");
+    return captureClipViaStreamingAudio(state.refObjectUrl, startSec, durSec, (cur, tot) => {
+      showBanner(`正在安全截取大文件片段（${cur.toFixed(1)}s / ${tot.toFixed(1)}s），截取完成后将自动合成声音...`, "info");
+    });
+  }
+
+  function drawLargeFileTimeline(canvas, dur, trimStart, trimEnd, curTime) {
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(200, Math.floor(rect.width || canvas.width));
+    const height = Math.max(60, Math.floor(rect.height || canvas.height));
+
+    if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    if (!dur || dur <= 0) return;
+
+    const r1 = Math.max(0, Math.min(1, trimStart / dur));
+    const r2 = Math.max(r1, Math.min(1, trimEnd / dur));
+    const x1 = r1 * width;
+    const x2 = r2 * width;
+
+    // Subtle track bars simulating timeline grid
+    const barCount = Math.floor(width / 5);
+    const midY = height / 2;
+    for (let i = 0; i < barCount; i++) {
+      const ratio = i / barCount;
+      const inTrim = ratio >= r1 && ratio <= r2;
+      const h = inTrim ? (18 + Math.abs(Math.sin(i * 0.7)) * 26) : 10;
+      ctx.fillStyle = inTrim ? "#ff7e24" : "#2b3242";
+      ctx.fillRect(i * 5, midY - h / 2, 2.5, h);
+    }
+
+    // Highlight shaded trim window
+    ctx.fillStyle = "rgba(255, 105, 0, 0.16)";
+    ctx.fillRect(x1, 0, Math.max(3, x2 - x1), height);
+    ctx.fillStyle = "#ff6900";
+    ctx.fillRect(x1, 0, 2, height);
+    ctx.fillRect(Math.max(0, x2 - 2), 0, 2, height);
+
+    // Current locator playhead
+    if (curTime > 0) {
+      const px = Math.min(1, curTime / dur) * width;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(px, 0, 1.5, height);
+    }
   }
 
   function drawWaveform(canvas, audioBuffer, options = {}) {
@@ -3950,19 +4330,78 @@ body.weiliang-mobile-mode {
   }
 
   // =========================================================================
-  // Reference Audio Loading, Trimming, Preview & Recording
+  // Reference Audio Loading, Trimming, Preview & Recording (incl. >10MB Streaming)
   // =========================================================================
+  function probeMediaDuration(objectUrl) {
+    return new Promise((resolve, reject) => {
+      const a = new Audio();
+      a.preload = "metadata";
+      const onLoaded = () => {
+        const d = a.duration;
+        cleanup();
+        if (Number.isFinite(d) && d > 0) resolve(d);
+        else reject(new Error("无法读取音频时长"));
+      };
+      const onErr = () => {
+        cleanup();
+        reject(new Error("当前浏览器暂不支持直接播放该音频格式"));
+      };
+      const cleanup = () => {
+        a.removeEventListener("loadedmetadata", onLoaded);
+        a.removeEventListener("error", onErr);
+        a.src = "";
+      };
+      a.addEventListener("loadedmetadata", onLoaded);
+      a.addEventListener("error", onErr);
+      a.src = objectUrl;
+    });
+  }
+
   async function loadReferenceAudioBlob(blob, displayName) {
     try {
       stopRefPreview();
-      const arrayBuf = await blob.arrayBuffer();
-      const ctx = getAudioContext();
-      const decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+      if (state.refObjectUrl) {
+        try { URL.revokeObjectURL(state.refObjectUrl); } catch {}
+      }
 
-      state.refBuffer = decoded;
+      const fileBytes = blob.size || 0;
+      const fileMb = fileBytes / (1024 * 1024);
+      const isLarge = fileBytes > 10 * 1024 * 1024;
+      const objUrl = URL.createObjectURL(blob);
+
+      state.refBlob = blob;
+      state.refObjectUrl = objUrl;
+      state.refFileBytes = fileBytes;
       state.refFileName = displayName;
+      state.refBuffer = null;
+      state.refLargeMode = isLarge;
 
-      const dur = decoded.duration;
+      let dur = 0;
+      let sampleRateLabel = "";
+
+      if (!isLarge) {
+        // <= 10MB: decode full waveform for crisp visual display; fallback to streaming if needed
+        try {
+          const arrayBuf = await blob.arrayBuffer();
+          const ctx = getAudioContext();
+          const decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+          state.refBuffer = decoded;
+          dur = decoded.duration;
+          sampleRateLabel = ` · ${decoded.sampleRate}Hz`;
+        } catch (decErr) {
+          console.warn("Standard decodeAudioData failed, trying streaming mode:", decErr);
+          dur = await probeMediaDuration(objUrl);
+          state.refLargeMode = true;
+        }
+      } else {
+        // > 10MB: stream directly via HTMLAudioElement (zero RAM crash even for 200MB recordings!)
+        dur = await probeMediaDuration(objUrl);
+      }
+
+      state.refDuration = dur;
+      state.refMediaAudio.src = objUrl;
+      state.refMediaAudio.currentTime = 0;
+
       state.trimStart = 0;
       state.trimEnd = dur > 15 ? 12.0 : dur;
 
@@ -3970,17 +4409,32 @@ body.weiliang-mobile-mode {
       els.trimEndSlider.max = dur.toFixed(2);
       els.trimStartSlider.value = state.trimStart.toFixed(1);
       els.trimEndSlider.value = state.trimEnd.toFixed(1);
+      els.refLocatorSlider.max = dur.toFixed(2);
+      els.refLocatorSlider.value = "0";
+      els.refLocatorTime.textContent = "00:00.0";
 
       els.refFileName.textContent = displayName;
-      els.refFileStats.textContent = `总时长 ${dur.toFixed(1)}s · ${decoded.sampleRate}Hz`;
+      els.refFileStats.textContent = `${fileMb.toFixed(2)} MB · 总时长 ${formatTimeTenths(dur)}${sampleRateLabel}`;
+
+      if (isLarge) {
+        els.refStatusBadge.textContent = "大文件截取模式";
+        els.refLargeNoticeTitle.textContent = `检测到大文件（${fileMb.toFixed(1)} MB，超过 10MB 上限）· 已自动进入流式片段截取模式`;
+        els.refLargeNotice.classList.remove("hidden");
+      } else {
+        els.refStatusBadge.textContent = "参考样本已就绪";
+        els.refLargeNotice.classList.add("hidden");
+      }
+
       els.dropzone.classList.add("hidden");
       els.refLoadedBox.classList.remove("hidden");
 
       updateTrimUI();
       showBanner(
-        dur > 15
-          ? `已加载参考音频（${dur.toFixed(1)}s），已自动为您截取前 12.0 秒。可拖动起止滑块选择最清晰的人声片段。`
-          : `已加载参考音频（${dur.toFixed(1)}s），将在合成时自动转为清晰 WAV 样本发送。`,
+        isLarge
+          ? `已加载大文件「${displayName}」（${fileMb.toFixed(1)} MB，${formatTimeTenths(dur)}）。请先试听定位并截取 5~15 秒清晰人声，合成时将只上传所选片段（约 0.5~1MB）。`
+          : (dur > 15
+              ? `已加载参考音频（${formatTimeTenths(dur)}），已自动为您截取前 12.0 秒。可试听定位或拖动起止滑块选择最清晰的人声片段。`
+              : `已加载参考音频（${formatTimeTenths(dur)}），将在合成时自动转为清晰 WAV 样本发送。`),
         "info"
       );
     } catch (err) {
@@ -3988,37 +4442,68 @@ body.weiliang-mobile-mode {
     }
   }
 
+  function drawRefVisual(curTimeOverride = null) {
+    const dur = state.refBuffer ? state.refBuffer.duration : state.refDuration;
+    if (!dur || dur <= 0) return;
+    const cur = curTimeOverride !== null ? curTimeOverride : (state.refMediaAudio.currentTime || 0);
+    if (state.refBuffer) {
+      drawWaveform(els.refWaveCanvas, state.refBuffer, {
+        trimStartRatio: state.trimStart / dur,
+        trimEndRatio: state.trimEnd / dur,
+        progressRatio: cur > 0 ? Math.min(1, cur / dur) : null
+      });
+    } else {
+      drawLargeFileTimeline(els.refWaveCanvas, dur, state.trimStart, state.trimEnd, cur);
+    }
+  }
+
   function updateTrimUI() {
-    if (!state.refBuffer) return;
-    const dur = state.refBuffer.duration;
+    const dur = state.refBuffer ? state.refBuffer.duration : state.refDuration;
+    if (!dur || dur <= 0) return;
+
     let s = parseFloat(els.trimStartSlider.value);
     let e = parseFloat(els.trimEndSlider.value);
-    if (e - s < 0.8) {
-      if (s + 0.8 <= dur) e = s + 0.8;
-      else s = Math.max(0, e - 0.8);
+    const minClip = Math.min(0.8, dur);
+    if (e - s < minClip) {
+      if (s + minClip <= dur) e = s + minClip;
+      else s = Math.max(0, e - minClip);
       els.trimStartSlider.value = s.toFixed(1);
       els.trimEndSlider.value = e.toFixed(1);
     }
-    state.trimStart = s;
-    state.trimEnd = e;
+    state.trimStart = Math.max(0, Math.min(dur, s));
+    state.trimEnd = Math.max(state.trimStart, Math.min(dur, e));
 
-    const clipDur = Math.max(0.5, e - s);
+    const clipDur = Math.max(0.5, state.trimEnd - state.trimStart);
     // 24kHz * 2 bytes/sample * 4/3 Base64 overhead
     const estMb = (clipDur * 48000 * 1.34) / (1024 * 1024);
 
-    els.trimStartVal.textContent = `${s.toFixed(1)}s`;
-    els.trimEndVal.textContent = `${e.toFixed(1)}s`;
+    els.trimStartVal.textContent = formatTimeTenths(state.trimStart);
+    els.trimEndVal.textContent = formatTimeTenths(state.trimEnd);
     els.trimDurationVal.textContent = `${clipDur.toFixed(1)}s`;
     els.trimSizeEstimate.textContent =
       estMb > 9.5
-        ? `预计 Base64 ~${estMb.toFixed(2)} MB（超出 10MB 限额，请缩短片段）`
-        : `预计 WAV ~${estMb.toFixed(2)} MB / 10 MB`;
+        ? `预计 Base64 ~${estMb.toFixed(2)} MB（超出 10MB 限额，请点「选 12 秒」缩短片段）`
+        : `预计上传 WAV ~${estMb.toFixed(2)} MB / 10 MB`;
     els.trimSizeEstimate.style.color = estMb > 9.5 ? "#fca5a5" : "";
 
-    drawWaveform(els.refWaveCanvas, state.refBuffer, {
-      trimStartRatio: s / dur,
-      trimEndRatio: e / dur
-    });
+    drawRefVisual();
+  }
+
+  function tickRefLocator() {
+    const dur = state.refBuffer ? state.refBuffer.duration : state.refDuration;
+    const cur = state.refMediaAudio.currentTime || 0;
+    if (state.refClipStopAt !== null && cur >= state.refClipStopAt) {
+      stopRefPreview();
+      return;
+    }
+    if (dur > 0) {
+      els.refLocatorSlider.value = Math.min(dur, cur).toFixed(2);
+      els.refLocatorTime.textContent = formatTimeTenths(cur);
+      drawRefVisual(cur);
+    }
+    if (!state.refMediaAudio.paused && !state.refMediaAudio.ended) {
+      state.refRafId = requestAnimationFrame(tickRefLocator);
+    }
   }
 
   function stopRefPreview() {
@@ -4028,28 +4513,49 @@ body.weiliang-mobile-mode {
       } catch {}
       state.refPreviewSource = null;
     }
+    state.refMediaAudio.pause();
+    state.refClipStopAt = null;
+    if (state.refRafId) cancelAnimationFrame(state.refRafId);
     els.playRefBtn.textContent = "试听截取片段";
+    if (els.playFullRefBtn) els.playFullRefBtn.textContent = "▶ 试听原文件定位";
   }
 
   function toggleRefPreview() {
-    if (!state.refBuffer) return;
-    if (state.refPreviewSource) {
+    if (!state.refBuffer && !state.refObjectUrl) return;
+    if (state.refPreviewSource || (!state.refMediaAudio.paused && state.refClipStopAt !== null)) {
       stopRefPreview();
       return;
     }
-    const ctx = getAudioContext();
-    const src = ctx.createBufferSource();
-    src.buffer = state.refBuffer;
-    src.connect(ctx.destination);
-    const dur = Math.max(0.5, state.trimEnd - state.trimStart);
-    src.onended = () => {
-      state.refPreviewSource = null;
-      els.playRefBtn.textContent = "试听截取片段";
-    };
-    state.refPreviewSource = src;
-    els.playRefBtn.textContent = "停止试听";
-    src.start(0, state.trimStart, dur);
+    stopRefPreview();
+    state.refMediaAudio.currentTime = state.trimStart;
+    state.refClipStopAt = state.trimEnd;
+    state.refMediaAudio.play().then(() => {
+      els.playRefBtn.textContent = "停止试听";
+      tickRefLocator();
+    }).catch((err) => {
+      showBanner(`试听截取片段失败：${err.message}`, "error");
+    });
   }
+
+  function toggleFullRefLocatorPlay() {
+    if (!state.refObjectUrl) return;
+    if (!state.refMediaAudio.paused && state.refClipStopAt === null) {
+      stopRefPreview();
+      return;
+    }
+    stopRefPreview();
+    state.refClipStopAt = null;
+    state.refMediaAudio.play().then(() => {
+      els.playFullRefBtn.textContent = "❚❚ 暂停定位";
+      tickRefLocator();
+    }).catch((err) => {
+      showBanner(`播放原音频失败：${err.message}`, "error");
+    });
+  }
+
+  state.refMediaAudio.addEventListener("ended", () => {
+    stopRefPreview();
+  });
 
   async function toggleMicRecording() {
     if (state.isRecording && state.mediaRecorder) {
@@ -4654,9 +5160,17 @@ body.weiliang-mobile-mode {
       return;
     }
 
-    if (state.mode === "clone" && !state.refBuffer) {
-      showBanner("声音克隆模式请先上传一段参考音频文件，或使用麦克风现场录音。", "error");
+    if (state.mode === "clone" && !state.refBuffer && !state.refBlob) {
+      showBanner("声音克隆模式请先从录音机/文件库选择一段参考音频，或使用麦克风现场录音。", "error");
       return;
+    }
+
+    if (state.mode === "clone") {
+      const clipDur = Math.max(0, state.trimEnd - state.trimStart);
+      if (clipDur > 140) {
+        showBanner("当前截取片段过长（编码后将超过 10MB 限额），请先点击「选 12 秒」或缩短起止区间后再生成。", "error");
+        return;
+      }
     }
 
     if (state.mode === "design" && !els.voiceDesignInput.value.trim()) {
@@ -5236,12 +5750,24 @@ body.weiliang-mobile-mode {
       tab.addEventListener("click", () => setMode(tab.dataset.mode));
     });
 
-    // Dropzone & File Input
-    els.dropzone.addEventListener("click", () => els.refFileInput.click());
+    // Dropzone & Dual File Inputs (Phone Voice Recorder + All Files)
+    const openRecorderPicker = (e) => {
+      if (e) e.stopPropagation();
+      els.refRecorderInput.click();
+    };
+    const openAllFilesPicker = (e) => {
+      if (e) e.stopPropagation();
+      els.refFileInput.click();
+    };
+    if (els.pickRecorderBtn) els.pickRecorderBtn.addEventListener("click", openRecorderPicker);
+    if (els.dropPickRecorderBtn) els.dropPickRecorderBtn.addEventListener("click", openRecorderPicker);
+    if (els.dropPickAllBtn) els.dropPickAllBtn.addEventListener("click", openAllFilesPicker);
+
+    els.dropzone.addEventListener("click", () => els.refRecorderInput.click());
     els.dropzone.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        els.refFileInput.click();
+        els.refRecorderInput.click();
       }
     });
     els.dropzone.addEventListener("dragover", (e) => {
@@ -5255,6 +5781,11 @@ body.weiliang-mobile-mode {
       const file = e.dataTransfer.files && e.dataTransfer.files[0];
       if (file) loadReferenceAudioBlob(file, file.name);
     });
+    els.refRecorderInput.addEventListener("change", () => {
+      const file = els.refRecorderInput.files && els.refRecorderInput.files[0];
+      if (file) loadReferenceAudioBlob(file, file.name);
+      els.refRecorderInput.value = "";
+    });
     els.refFileInput.addEventListener("change", () => {
       const file = els.refFileInput.files && els.refFileInput.files[0];
       if (file) loadReferenceAudioBlob(file, file.name);
@@ -5263,10 +5794,56 @@ body.weiliang-mobile-mode {
 
     els.recordBtn.addEventListener("click", toggleMicRecording);
     els.playRefBtn.addEventListener("click", toggleRefPreview);
+    els.playFullRefBtn.addEventListener("click", toggleFullRefLocatorPlay);
+    els.refLocatorSlider.addEventListener("input", () => {
+      const target = parseFloat(els.refLocatorSlider.value) || 0;
+      state.refMediaAudio.currentTime = target;
+      els.refLocatorTime.textContent = formatTimeTenths(target);
+      drawRefVisual(target);
+    });
+    els.markRefStartBtn.addEventListener("click", () => {
+      const dur = state.refBuffer ? state.refBuffer.duration : state.refDuration;
+      if (!dur) return;
+      const cur = Math.max(0, Math.min(dur - 0.8, state.refMediaAudio.currentTime || 0));
+      els.trimStartSlider.value = cur.toFixed(1);
+      if (parseFloat(els.trimEndSlider.value) <= cur + 0.8) {
+        els.trimEndSlider.value = Math.min(dur, cur + 12.0).toFixed(1);
+      }
+      updateTrimUI();
+    });
+    els.markRefEndBtn.addEventListener("click", () => {
+      const dur = state.refBuffer ? state.refBuffer.duration : state.refDuration;
+      if (!dur) return;
+      const cur = Math.max(0.8, Math.min(dur, state.refMediaAudio.currentTime || dur));
+      els.trimEndSlider.value = cur.toFixed(1);
+      if (parseFloat(els.trimStartSlider.value) >= cur - 0.8) {
+        els.trimStartSlider.value = Math.max(0, cur - 12.0).toFixed(1);
+      }
+      updateTrimUI();
+    });
+    els.quick12sRefBtn.addEventListener("click", () => {
+      const dur = state.refBuffer ? state.refBuffer.duration : state.refDuration;
+      if (!dur) return;
+      const s = Math.max(0, Math.min(dur - 0.8, parseFloat(els.trimStartSlider.value) || 0));
+      const e = Math.min(dur, s + 12.0);
+      els.trimStartSlider.value = s.toFixed(1);
+      els.trimEndSlider.value = e.toFixed(1);
+      updateTrimUI();
+    });
+
     els.clearRefBtn.addEventListener("click", () => {
       stopRefPreview();
+      if (state.refObjectUrl) {
+        try { URL.revokeObjectURL(state.refObjectUrl); } catch {}
+      }
       state.refBuffer = null;
+      state.refBlob = null;
+      state.refObjectUrl = "";
+      state.refDuration = 0;
+      state.refFileBytes = 0;
+      state.refLargeMode = false;
       state.refFileName = "";
+      els.refLargeNotice.classList.add("hidden");
       els.refLoadedBox.classList.add("hidden");
       els.dropzone.classList.remove("hidden");
     });
